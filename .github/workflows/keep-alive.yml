@@ -11,10 +11,11 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
+      # URL + anon key son públicas (la anon key viaja al navegador igual).
       - name: Ping Supabase REST
         run: |
           code=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY }}" \
-            "${{ secrets.VITE_SUPABASE_URL }}/rest/v1/settings?select=id&limit=1")
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ub3NkYnVnemtteXZ1eHhjYW93Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5OTEyMjcsImV4cCI6MjA5NzU2NzIyN30.lY-J8rhWLSgXKyOrXNFn2cVjTbgCcnxZFy4eZB9N8-4" \
+            "https://onosdbugzkmyvuxxcaow.supabase.co/rest/v1/settings?select=id&limit=1")
           echo "Supabase keep-alive → HTTP $code"
           test "$code" = "200"

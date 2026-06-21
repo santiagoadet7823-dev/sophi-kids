@@ -29,11 +29,10 @@ jobs:
 
       - run: npm ci
 
+      # Las variables VITE_SUPABASE_* se leen de .env.production (versionado).
+      # La anon key es pública; los datos los protege RLS.
       - name: Build (Tienda + Gestión)
         run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
 
       - uses: actions/configure-pages@v5
 
