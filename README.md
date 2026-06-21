@@ -46,13 +46,12 @@ La primera vez que abrís la app, la base se llena sola con datos de ejemplo. De
 
 ## ☁️ Deploy en GitHub Pages
 
-1. Subí el proyecto a un repo de GitHub (rama `main`).
-2. **Settings → Secrets and variables → Actions → New repository secret**, creá:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-3. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-4. Cada `git push` a `main` dispara el workflow [`deploy.yml`](.github/workflows/deploy.yml): buildea con los
-   secrets y publica en `https://<usuario>.github.io/sophi-kids/`.
+1. Subí el proyecto a un repo **público** de GitHub llamado `sophi-kids` (rama `main`).
+2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Las variables de Supabase ya viven en [`.env.production`](.env.production) (versionado). La anon key es
+   pública por diseño y los datos los protege RLS, así que **no hace falta cargar Secrets** para el build.
+4. Cada `git push` a `main` dispara el workflow [`deploy.yml`](.github/workflows/deploy.yml): buildea desde
+   `.env.production` y publica en `https://<usuario>.github.io/sophi-kids/`.
 
 > El repo **debe llamarse `sophi-kids`** (coincide con `base: '/sophi-kids/'` en `vite.config.js` y con las
 > rutas de los manifests). Si lo renombrás, actualizá esos valores.
