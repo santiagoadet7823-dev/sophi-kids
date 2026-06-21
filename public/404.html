@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sophi Kidds</title>
+  <!-- GitHub Pages sirve este archivo ante cualquier ruta desconocida.
+       Mandamos a la home de la Tienda. -->
+  <script>
+    var base = '/sophi-kids/';
+    // Si la ruta pedida era la app de Gestión, respetamos ese destino.
+    var dest = location.pathname.indexOf(base + 'gestion') === 0 ? base + 'gestion/' : base;
+    location.replace(dest);
+  </script>
+  <meta http-equiv="refresh" content="0; url=/sophi-kids/" />
+</head>
+<body>
+  <p style="font-family:system-ui,sans-serif;color:#8c7563;padding:24px">
+    Redirigiendo a <a href="/sophi-kids/">Sophi Kidds</a>…
+  </p>
+</body>
+</html>

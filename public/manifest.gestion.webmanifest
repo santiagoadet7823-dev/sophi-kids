@@ -1,0 +1,20 @@
+{
+  "name": "Sophi Gestión · Panel",
+  "short_name": "Sophi Gestión",
+  "description": "Panel para administrar productos, stock, promociones y los textos de la tienda Sophi Kidds.",
+  "lang": "es",
+  "dir": "ltr",
+  "id": "/sophi-kids/gestion/",
+  "start_url": "/sophi-kids/gestion/",
+  "scope": "/sophi-kids/gestion/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf5ec",
+  "theme_color": "#8a5c32",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/sophi-kids/icons/gestion-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/sophi-kids/icons/gestion-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/sophi-kids/icons/gestion-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

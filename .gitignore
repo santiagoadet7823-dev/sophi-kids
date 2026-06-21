@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env.local
+.env
+*.env
+.DS_Store
+design-extract/
+_archive-prototype/
+.image-slots.state.json
+Sophi-Kidds-Demo.html
+.claude/settings.local.json
