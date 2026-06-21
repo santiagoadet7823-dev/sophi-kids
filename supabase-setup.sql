@@ -72,11 +72,21 @@ CREATE POLICY "public_read" ON products  FOR SELECT USING (true);
 CREATE POLICY "public_read" ON promos    FOR SELECT USING (true);
 CREATE POLICY "public_read" ON ustedes   FOR SELECT USING (true);
 
--- Escritura solo para admin autenticado
-CREATE POLICY "admin_write" ON settings  FOR ALL TO authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "admin_write" ON products  FOR ALL TO authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "admin_write" ON promos    FOR ALL TO authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "admin_write" ON ustedes   FOR ALL TO authenticated USING (true) WITH CHECK (true);
+-- Escritura SOLO para el admin (Marisol).
+-- 👉 Reemplazá 'TU_EMAIL_ADMIN@ejemplo.com' por el email real con el que creás
+--    el usuario en Authentication. Así, aunque alguien se registre, no puede editar la tienda.
+CREATE POLICY "admin_write" ON settings  FOR ALL TO authenticated
+  USING ((auth.jwt() ->> 'email') = 'TU_EMAIL_ADMIN@ejemplo.com')
+  WITH CHECK ((auth.jwt() ->> 'email') = 'TU_EMAIL_ADMIN@ejemplo.com');
+CREATE POLICY "admin_write" ON products  FOR ALL TO authenticated
+  USING ((auth.jwt() ->> 'email') = 'TU_EMAIL_ADMIN@ejemplo.com')
+  WITH CHECK ((auth.jwt() ->> 'email') = 'TU_EMAIL_ADMIN@ejemplo.com');
+CREATE POLICY "admin_write" ON promos    FOR ALL TO authenticated
+  USING ((auth.jwt() ->> 'email') = 'TU_EMAIL_ADMIN@ejemplo.com')
+  WITH CHECK ((auth.jwt() ->> 'email') = 'TU_EMAIL_ADMIN@ejemplo.com');
+CREATE POLICY "admin_write" ON ustedes   FOR ALL TO authenticated
+  USING ((auth.jwt() ->> 'email') = 'TU_EMAIL_ADMIN@ejemplo.com')
+  WITH CHECK ((auth.jwt() ->> 'email') = 'TU_EMAIL_ADMIN@ejemplo.com');
 
 -- 3. STORAGE (bucket de imágenes + policies) ──────────────────
 
@@ -91,9 +101,11 @@ DROP POLICY IF EXISTS "sk_images_insert" ON storage.objects;
 DROP POLICY IF EXISTS "sk_images_update" ON storage.objects;
 DROP POLICY IF EXISTS "sk_images_delete" ON storage.objects;
 
+-- 👉 Mismo email admin que arriba.
 CREATE POLICY "sk_images_insert" ON storage.objects FOR INSERT TO authenticated
-  WITH CHECK (bucket_id = 'sophi-kids');
+  WITH CHECK (bucket_id = 'sophi-kids' AND (auth.jwt() ->> 'email') = 'TU_EMAIL_ADMIN@ejemplo.com');
 CREATE POLICY "sk_images_update" ON storage.objects FOR UPDATE TO authenticated
-  USING (bucket_id = 'sophi-kids') WITH CHECK (bucket_id = 'sophi-kids');
+  USING (bucket_id = 'sophi-kids' AND (auth.jwt() ->> 'email') = 'TU_EMAIL_ADMIN@ejemplo.com')
+  WITH CHECK (bucket_id = 'sophi-kids' AND (auth.jwt() ->> 'email') = 'TU_EMAIL_ADMIN@ejemplo.com');
 CREATE POLICY "sk_images_delete" ON storage.objects FOR DELETE TO authenticated
-  USING (bucket_id = 'sophi-kids');
+  USING (bucket_id = 'sophi-kids' AND (auth.jwt() ->> 'email') = 'TU_EMAIL_ADMIN@ejemplo.com');
