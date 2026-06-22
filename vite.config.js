@@ -1,40 +1,43 @@
 import { defineConfig } from 'vite'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
-
-// En producción (GitHub Pages) la app vive en /sophi-kids/.
-// En dev usamos '/' para que sea cómodo (http://localhost:5173/ y /gestion/).
+// En producción (GitHub Pages) la app vive en /sophi-kids/. En dev, '/'.
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? '/sophi-kids/' : '/',
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: false,        // registramos el SW a mano en main.jsx / gestion.jsx
-      manifest: false,              // usamos dos manifests propios (tienda + gestión) en public/
+      injectRegister: false,    // registramos el SW a mano en main.jsx
+      manifest: false,          // usamos public/manifest.webmanifest
       includeAssets: ['icons/*.png'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
-        navigateFallback: null,     // hay HTML reales por app; evita cruces entre scopes
+        // El HTML NO se precachea: se sirve "primero la red" para que SIEMPRE
+        // cargue la última versión con internet (deja de quedarse pegada).
+        // El JS/CSS hasheado sí se precachea (es inmutable; cada deploy cambia el hash).
+        globPatterns: ['**/*.{js,css,svg,png,woff2,webmanifest}'],
+        navigateFallback: null,
         cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
         runtimeCaching: [
           {
-            // Datos de Supabase (REST): frescos si hay red, cache si no.
+            // Navegaciones (el documento HTML): primero la red.
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: { cacheName: 'html', networkTimeoutSeconds: 3, expiration: { maxEntries: 10 } },
+          },
+          {
             urlPattern: ({ url }) => url.pathname.includes('/rest/v1/'),
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'sb-rest',
-              networkTimeoutSeconds: 5,
+              cacheName: 'sb-rest', networkTimeoutSeconds: 5,
               expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 },
               cacheableResponse: { statuses: [0, 200] },
             },
           },
           {
-            // Imágenes públicas de Supabase Storage.
             urlPattern: ({ url }) => url.pathname.includes('/storage/v1/object/public/'),
             handler: 'StaleWhileRevalidate',
             options: {
@@ -63,10 +66,6 @@ export default defineConfig(({ command }) => ({
   ],
   build: {
     rollupOptions: {
-      input: {
-        main:    resolve(__dirname, 'index.html'),
-        gestion: resolve(__dirname, 'gestion/index.html'),
-      },
       output: {
         manualChunks: {
           react: ['react', 'react-dom'],

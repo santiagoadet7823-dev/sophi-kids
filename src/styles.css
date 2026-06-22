@@ -169,6 +169,8 @@ img { display: block; max-width: 100%; }
 .foot .rows { margin-top:16px; display:flex; flex-direction:column; gap:11px; }
 .foot .frow { display:flex; align-items:center; gap:11px; font-size:13.5px; font-weight:600; }
 .foot .frow .fic { width:30px; height:30px; border-radius:9px; background:rgba(255,255,255,.12); display:grid; place-items:center; flex:none; }
+.foot .foot-lock { width:30px; height:30px; margin:20px auto 0; border-radius:50%; background:rgba(255,255,255,.10); color:rgba(255,255,255,.42); display:grid; place-items:center; transition:color .15s,background .15s; }
+.foot .foot-lock:active { color:rgba(255,255,255,.8); }
 
 /* ---------- Bottom nav ---------- */
 .tabbar { position:relative; z-index:30; display:flex; background:rgba(255,255,255,.96); backdrop-filter:blur(10px); border-top:1px solid var(--line); padding:8px 6px max(8px,env(safe-area-inset-bottom)); }
@@ -443,7 +445,7 @@ img { display: block; max-width: 100%; }
 
   /* ---------------- TIENDA: layout web completo ---------------- */
   .app-store .stage { display: block; padding: 0; }
-  .app-store .device {
+  .app-store .device:not(.is-panel) {
     width: 100%; max-width: none; height: auto; min-height: 100vh;
     border-radius: 0; box-shadow: none; background: transparent;
   }
@@ -519,9 +521,9 @@ img { display: block; max-width: 100%; }
   .app-store .fab { position: fixed; right: 28px; bottom: 28px; }
   .app-store .toast { position: fixed; }
 
-  /* ---------------- GESTIÓN: tarjeta centrada sin marco de teléfono ---------------- */
-  .app-gestion .device { width: 100%; max-width: 720px; box-shadow: var(--shadow-lg); }
-  .app-gestion .admin-body .login-wrap,
-  .app-gestion .dash,
-  .app-gestion .adm-section { max-width: 600px; margin-inline: auto; width: 100%; }
+  /* ---------------- PANEL (login de Marisol): tarjeta centrada sin marco ---------------- */
+  .app-store .device.is-panel { width: 100%; max-width: 720px; margin: 24px auto; box-shadow: var(--shadow-lg); }
+  .app-store .device.is-panel .admin-body .login-wrap,
+  .app-store .device.is-panel .dash,
+  .app-store .device.is-panel .adm-section { max-width: 600px; margin-inline: auto; width: 100%; }
 }

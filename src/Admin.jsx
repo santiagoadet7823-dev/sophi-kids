@@ -3,6 +3,7 @@ import { supabase } from './supabase'
 import { Icons, fmt, ProdImg } from './Icons'
 import { WordMark } from './PublicStore'
 import { InstallButton } from './InstallButton'
+import { QRCodeCanvas } from 'qrcode.react'
 
 const TALLE_OPTIONS = ['0-3m','3-6m','6-9m','9-12m','12-18m','2','4','6','8','10','12','Único']
 
@@ -153,8 +154,8 @@ export function AdminDashboard({ data, go, onExit, onLogout }) {
     { id: 'list',    t: 'Mis productos',   s: `${activos} cargados`,     ic: <Icons.list />,  bg: 'var(--blue)',   soft: 'var(--blue-soft)',   col: '#2c6c8e' },
     { id: 'promos',  t: 'Promociones',     s: `${promosOn} activas`,     ic: <Icons.tag />,   bg: 'var(--pink)',   soft: 'var(--pink-soft)',   col: '#b14b75' },
     { id: 'ustedes', t: 'Galería Ustedes', s: 'Fotos de clientas',       ic: <Icons.users />, bg: 'var(--yellow)', soft: 'var(--yellow-soft)', col: '#8a6a14' },
-    { id: 'envios',  t: 'Envíos',          s: 'Zonas y costos',          ic: <Icons.truck />, bg: 'var(--wood)',   soft: 'var(--wood-soft)',   col: '#7a4f24' },
-    { id: 'textos',  t: 'Textos del sitio',s: 'Portada y contacto',      ic: <Icons.edit />,  bg: '#9b8cf0',       soft: '#ece9fb',            col: '#5b4bc4' },
+    { id: 'tienda',  t: 'Datos de la tienda', s: 'Nombre, dirección, contacto, envíos', ic: <Icons.gear />, bg: 'var(--wood)', soft: 'var(--wood-soft)', col: '#7a4f24' },
+    { id: 'qr',      t: 'Código QR',       s: 'Compartir la tienda',     ic: <span style={{ fontSize: 22 }}>📲</span>, bg: '#9b8cf0', soft: '#ece9fb', col: '#5b4bc4' },
   ]
   return (
     <div className="admin">
@@ -526,76 +527,111 @@ export function UstedesAdmin({ ustedes, onSaveEntry, onBack, onExit, toast }) {
   )
 }
 
-// ---- Envíos / Textos del sitio ----
-export function SimpleEditor({ kind, storeSettings, onSaveSettings, onBack, onExit, toast }) {
-  const isEnvios = kind === 'envios'
-  const [v, setV] = useState(
-    isEnvios
-      ? {
-          zonaEnvio:   storeSettings.zonaEnvio   || 'Todo el país',
-          costoEnvio:  storeSettings.costoEnvio  || 'A coordinar según destino',
-          retiroLocal: storeSettings.retiroLocal || 'Retiro en local sin cargo',
-        }
-      : {
-          heroTitle:  storeSettings.heroTitle  || '',
-          heroPromo:  storeSettings.heroPromo  || '',
-          instagram:  storeSettings.instagram  || '',
-        }
-  )
+// ---- Datos de la tienda (todo lo que ven las clientas) ----
+export function StoreSettings({ storeSettings, onSaveSettings, onBack, onExit, toast }) {
+  const [v, setV] = useState({
+    name:        storeSettings.name        || '',
+    direccion:   storeSettings.direccion   || '',
+    whatsapp:    storeSettings.whatsapp     || '',
+    instagram:   storeSettings.instagram    || '',
+    heroTitle:   storeSettings.heroTitle    || '',
+    heroPromo:   storeSettings.heroPromo    || '',
+    heroImageUrl: storeSettings.heroImageUrl || null,
+    zonaEnvio:   storeSettings.zonaEnvio    || '',
+    costoEnvio:  storeSettings.costoEnvio   || '',
+    retiroLocal: storeSettings.retiroLocal  || '',
+  })
+  const [saving, setSaving] = useState(false)
+  const set = (k, val) => setV((s) => ({ ...s, [k]: val }))
 
   async function save() {
+    setSaving(true)
     try {
-      await onSaveSettings(v)
-      toast('Cambios guardados ✓')
+      await onSaveSettings({ ...v, whatsapp: (v.whatsapp || '').replace(/[^0-9]/g, '') })
+      toast('Datos guardados ✓')
       onBack()
-    } catch {
-      toast('Error al guardar')
-    }
+    } catch { toast('Error al guardar') }
+    finally { setSaving(false) }
   }
 
   return (
     <div className="admin">
-      <AdminTop
-        title={isEnvios ? 'Envíos' : 'Textos del sitio'}
-        sub={isEnvios ? 'Zonas y costos' : 'Portada y contacto'}
-        onBack={onBack}
-        onExit={onExit}
-      />
+      <AdminTop title="Datos de la tienda" sub="Lo que ven tus clientas" onBack={onBack} onExit={onExit} />
       <div className="admin-body">
         <div className="adm-section">
           <div className="adm-card">
-            <h3>{isEnvios ? 'Información de envíos' : 'Textos de la portada'}</h3>
-            {isEnvios ? (
-              <>
-                <div className="adm-field"><label>Zona de cobertura</label>
-                  <input className="adm-input" value={v.zonaEnvio}
-                    onChange={(e) => setV({ ...v, zonaEnvio: e.target.value })} /></div>
-                <div className="adm-field"><label>Costo de envío</label>
-                  <input className="adm-input" value={v.costoEnvio}
-                    onChange={(e) => setV({ ...v, costoEnvio: e.target.value })} /></div>
-                <div className="adm-field"><label>Retiro en local</label>
-                  <input className="adm-input" value={v.retiroLocal}
-                    onChange={(e) => setV({ ...v, retiroLocal: e.target.value })} /></div>
-              </>
-            ) : (
-              <>
-                <div className="adm-field"><label>Título de portada</label>
-                  <input className="adm-input" value={v.heroTitle}
-                    onChange={(e) => setV({ ...v, heroTitle: e.target.value })} /></div>
-                <div className="adm-field"><label>Promo destacada</label>
-                  <input className="adm-input" value={v.heroPromo}
-                    onChange={(e) => setV({ ...v, heroPromo: e.target.value })} /></div>
-                <div className="adm-field"><label>Instagram / contacto</label>
-                  <input className="adm-input" value={v.instagram}
-                    onChange={(e) => setV({ ...v, instagram: e.target.value })} /></div>
-              </>
-            )}
+            <h3>Foto de portada</h3>
+            <ImageUploader storagePath="settings/hero" currentUrl={v.heroImageUrl}
+              onUpload={(url) => set('heroImageUrl', url)} height={150} label="Tocá para subir la portada" />
+          </div>
+          <div className="adm-card">
+            <h3>Identidad</h3>
+            <div className="adm-field"><label>Nombre de la tienda</label>
+              <input className="adm-input" value={v.name} onChange={(e) => set('name', e.target.value)} placeholder="Sophi Kidds" /></div>
+            <div className="adm-field"><label>Título de portada</label>
+              <input className="adm-input" value={v.heroTitle} onChange={(e) => set('heroTitle', e.target.value)} placeholder="Ropita con amor para los más chiquitos" /></div>
+            <div className="adm-field"><label>Promo de portada</label>
+              <input className="adm-input" value={v.heroPromo} onChange={(e) => set('heroPromo', e.target.value)} placeholder="3 cuotas sin interés" /></div>
+          </div>
+          <div className="adm-card">
+            <h3>Contacto</h3>
+            <div className="adm-field"><label>WhatsApp <span style={{ color: '#aab4be', fontWeight: 600 }}>(con código de país)</span></label>
+              <input className="adm-input" inputMode="numeric" value={v.whatsapp} onChange={(e) => set('whatsapp', e.target.value)} placeholder="5493877404245" /></div>
+            <div className="adm-field"><label>Instagram</label>
+              <input className="adm-input" value={v.instagram} onChange={(e) => set('instagram', e.target.value)} placeholder="@sophi.kidds" /></div>
+            <div className="adm-field"><label>Dirección</label>
+              <input className="adm-input" value={v.direccion} onChange={(e) => set('direccion', e.target.value)} placeholder="Calle 123, Ciudad" /></div>
+          </div>
+          <div className="adm-card">
+            <h3>Envíos</h3>
+            <div className="adm-field"><label>Zona de cobertura</label>
+              <input className="adm-input" value={v.zonaEnvio} onChange={(e) => set('zonaEnvio', e.target.value)} placeholder="Todo el país" /></div>
+            <div className="adm-field"><label>Costo de envío</label>
+              <input className="adm-input" value={v.costoEnvio} onChange={(e) => set('costoEnvio', e.target.value)} placeholder="A coordinar según destino" /></div>
+            <div className="adm-field"><label>Retiro en local</label>
+              <input className="adm-input" value={v.retiroLocal} onChange={(e) => set('retiroLocal', e.target.value)} placeholder="Retiro sin cargo" /></div>
           </div>
         </div>
       </div>
       <div className="adm-foot-bar">
         <button className="adm-btn soft" onClick={onBack}>Volver</button>
-        <button className="adm-btn green" onClick={save}><Icons.check size={18} /> Guardar</button>
+        <button className="adm-btn green" disabled={saving} onClick={save}>
+          <Icons.check size={18} /> {saving ? 'Guardando…' : 'Guardar'}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ---- Código QR para compartir la tienda ----
+export function QrScreen({ onBack, onExit }) {
+  const url = window.location.origin + import.meta.env.BASE_URL
+  const wrap = useRef(null)
+  function download() {
+    const canvas = wrap.current?.querySelector('canvas')
+    if (!canvas) return
+    const a = document.createElement('a')
+    a.href = canvas.toDataURL('image/png')
+    a.download = 'sophi-kidds-qr.png'
+    a.click()
+  }
+  return (
+    <div className="admin">
+      <AdminTop title="Código QR" sub="Para que tus clientas entren a la tienda" onBack={onBack} onExit={onExit} />
+      <div className="admin-body">
+        <div className="adm-section">
+          <div className="adm-card" style={{ textAlign: 'center' }}>
+            <h3>Escaneá para entrar a la tienda</h3>
+            <p style={{ color: '#8a97a3', fontSize: 12.5, margin: '-6px 0 16px' }}>
+              Mostrales este código a tus clientas: lo escanean con la cámara del celular y entran directo a la tienda.
+            </p>
+            <div ref={wrap} style={{ display: 'inline-block', background: '#fff', padding: 16, borderRadius: 18, boxShadow: 'var(--shadow-sm)' }}>
+              <QRCodeCanvas value={url} size={224} fgColor="#4a3526" level="M" />
+            </div>
+            <div style={{ fontSize: 12, color: '#8a97a3', marginTop: 14, wordBreak: 'break-all' }}>{url}</div>
+          </div>
+          <button className="adm-btn green" onClick={download}><Icons.image size={18} /> Descargar QR</button>
+        </div>
       </div>
     </div>
   )

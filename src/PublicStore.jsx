@@ -88,21 +88,28 @@ export function ProductCard({ p, onOpen, onFav, favs }) {
   )
 }
 
-export function Footer({ data }) {
+export function Footer({ data, onAdmin }) {
+  const s = data.store
+  const lugar = [s.direccion, s.instagram].filter(Boolean).join(' · ') || 'Argentina'
   return (
     <div className="foot">
-      <div className="fm">Sophi Kidds 🐻</div>
+      <div className="fm">{s.name || 'Sophi Kidds'} 🐻</div>
       <p>Una tienda hecha con amor para acompañar a los más chiquitos. Atención personalizada por WhatsApp.</p>
       <div className="rows">
-        <div className="frow"><span className="fic"><Icons.truck size={17} /></span> Envíos a todo el país, a coordinar</div>
-        <div className="frow"><span className="fic"><Icons.chat  size={17} /></span> Consultas por WhatsApp</div>
-        <div className="frow"><span className="fic"><Icons.pin   size={17} /></span> {data.store.instagram} · Argentina</div>
+        <div className="frow"><span className="fic"><Icons.truck size={17} /></span> Envíos {s.zonaEnvio || 'a coordinar'}</div>
+        <div className="frow"><span className="fic"><Icons.chat  size={17} /></span> Consultas y pedidos por WhatsApp</div>
+        <div className="frow"><span className="fic"><Icons.pin   size={17} /></span> {lugar}</div>
       </div>
+      {onAdmin && (
+        <button className="foot-lock" onClick={onAdmin} aria-label="Ingresar al panel" title="Ingresar">
+          <Icons.lock size={13} />
+        </button>
+      )}
     </div>
   )
 }
 
-export function HomeScreen({ data, products, favs, onFav, onOpen, goCat }) {
+export function HomeScreen({ data, products, favs, onFav, onOpen, goCat, onAdmin }) {
   const featured    = products.filter((p) => p.featured)
   const activePromo = data.promos.find((pr) => pr.active)
 
@@ -184,7 +191,7 @@ export function HomeScreen({ data, products, favs, onFav, onOpen, goCat }) {
         ))}
       </div>
 
-      <Footer data={data} />
+      <Footer data={data} onAdmin={onAdmin} />
     </div>
   )
 }

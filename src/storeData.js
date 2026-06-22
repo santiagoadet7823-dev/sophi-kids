@@ -24,25 +24,21 @@ export const toUsted = (r) => ({
 })
 export const toStore = (r) => r ? ({
   name: r.name, tagline: r.tagline, whatsapp: r.whatsapp, instagram: r.instagram,
+  direccion: r.direccion,
   heroTitle: r.hero_title, heroPromo: r.hero_promo, heroImageUrl: r.hero_image_url,
   zonaEnvio: r.zona_envio, costoEnvio: r.costo_envio, retiroLocal: r.retiro_local,
 }) : null
 export const fromStore = (s) => ({
   name: s.name, tagline: s.tagline, whatsapp: s.whatsapp, instagram: s.instagram,
+  direccion: s.direccion,
   hero_title: s.heroTitle, hero_promo: s.heroPromo, hero_image_url: s.heroImageUrl,
   zona_envio: s.zonaEnvio, costo_envio: s.costoEnvio, retiro_local: s.retiroLocal,
 })
 
 // ── Carga inicial / seed ────────────────────────────────────────────────────
+// Sólo asegura la fila de settings; la tienda arranca sin catálogo (se carga desde Gestión).
 export async function seedDatabase() {
   await supabase.from('settings').upsert({ id: 'store', ...fromStore(SEED_STORE) })
-  await supabase.from('products').upsert(SEED_PRODUCTS.map(fromProd))
-  await supabase.from('promos').upsert(
-    SEED_PROMOS.map((p) => ({ id: p.id, title: p.title, sub: p.sub, from_date: p.from, to_date: p.to, active: p.active, bg: p.bg }))
-  )
-  await supabase.from('ustedes').upsert(
-    SEED_USTEDES.map((u) => ({ id: u.id, nm: u.nm, q: u.q, image_url: u.imageUrl, sort_order: u.order }))
-  )
 }
 
 // Devuelve { store, products, promos, ustedes } con TODOS los productos
