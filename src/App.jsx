@@ -14,9 +14,6 @@ const TWEAK_DEFAULTS = {
   titleFont: 'Fredoka',
 }
 
-// URL de la app de Gestión (mismo deploy, sub-ruta /gestion/)
-const GESTION_URL = import.meta.env.BASE_URL + 'gestion/'
-
 function useToast() {
   const [msg, setMsg] = useState(null)
   const ref = useRef()
@@ -139,9 +136,7 @@ export default function App() {
   } else if (tab === 'home') {
     content = (
       <HomeScreen data={data} products={products} favs={favs} onFav={toggleFav}
-        onOpen={openDetail} goCat={goCat}
-        onAdmin={() => { window.location.href = GESTION_URL }}
-      />
+        onOpen={openDetail} goCat={goCat} />
     )
   } else if (tab === 'catalog') {
     content = (

@@ -88,7 +88,7 @@ export function ProductCard({ p, onOpen, onFav, favs }) {
   )
 }
 
-export function Footer({ data, onAdmin }) {
+export function Footer({ data }) {
   return (
     <div className="foot">
       <div className="fm">Sophi Kidds 🐻</div>
@@ -98,14 +98,11 @@ export function Footer({ data, onAdmin }) {
         <div className="frow"><span className="fic"><Icons.chat  size={17} /></span> Consultas por WhatsApp</div>
         <div className="frow"><span className="fic"><Icons.pin   size={17} /></span> {data.store.instagram} · Argentina</div>
       </div>
-      {onAdmin && (
-        <button className="admin-link" onClick={onAdmin}>Soy la dueña · Ingresar al panel</button>
-      )}
     </div>
   )
 }
 
-export function HomeScreen({ data, products, favs, onFav, onOpen, goCat, onAdmin }) {
+export function HomeScreen({ data, products, favs, onFav, onOpen, goCat }) {
   const featured    = products.filter((p) => p.featured)
   const activePromo = data.promos.find((pr) => pr.active)
 
@@ -187,7 +184,7 @@ export function HomeScreen({ data, products, favs, onFav, onOpen, goCat, onAdmin
         ))}
       </div>
 
-      <Footer data={data} onAdmin={onAdmin} />
+      <Footer data={data} />
     </div>
   )
 }

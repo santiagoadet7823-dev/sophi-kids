@@ -169,7 +169,6 @@ img { display: block; max-width: 100%; }
 .foot .rows { margin-top:16px; display:flex; flex-direction:column; gap:11px; }
 .foot .frow { display:flex; align-items:center; gap:11px; font-size:13.5px; font-weight:600; }
 .foot .frow .fic { width:30px; height:30px; border-radius:9px; background:rgba(255,255,255,.12); display:grid; place-items:center; flex:none; }
-.foot .admin-link { margin-top:20px; text-align:center; font-size:12.5px; color:#cdb79e; text-decoration:underline; text-underline-offset:3px; display:block; width:100%; }
 
 /* ---------- Bottom nav ---------- */
 .tabbar { position:relative; z-index:30; display:flex; background:rgba(255,255,255,.96); backdrop-filter:blur(10px); border-top:1px solid var(--line); padding:8px 6px max(8px,env(safe-area-inset-bottom)); }
@@ -436,3 +435,93 @@ img { display: block; max-width: 100%; }
 }
 .install-banner .install-ios p { margin: 3px 0; }
 .install-banner .install-ios b { color: var(--ink); }
+
+/* =====================================================================
+   DESKTOP (≥ 900px) — sitio web real. Mobile/tablet (< 900px) sin cambios.
+   ===================================================================== */
+@media (min-width: 900px) {
+
+  /* ---------------- TIENDA: layout web completo ---------------- */
+  .app-store .stage { display: block; padding: 0; }
+  .app-store .device {
+    width: 100%; max-width: none; height: auto; min-height: 100vh;
+    border-radius: 0; box-shadow: none; background: transparent;
+  }
+  /* Reordenar el flex: header → nav → contenido (TabBar pasa arriba) */
+  .app-store .topbar { order: 0; }
+  .app-store .tabbar { order: 1; }
+  .app-store .screen { order: 2; flex: none; overflow: visible; }
+
+  /* Header de escritorio: full-bleed, contenido centrado a 1200 */
+  .app-store .topbar {
+    position: sticky; top: 0; z-index: 40; height: 70px; gap: 14px;
+    padding: 0 max(24px, calc((100% - 1200px) / 2));
+    background: rgba(255,255,255,.96);
+  }
+  .app-store .topbar .bear { width: 40px; height: 40px; font-size: 22px; }
+  .app-store .topbar .wordmark { font-size: 24px; }
+
+  /* Barra de navegación (reutiliza TabBar como nav horizontal) */
+  .app-store .tabbar {
+    position: sticky; top: 70px; z-index: 39;
+    border-top: none; border-bottom: 1px solid var(--line);
+    padding: 8px max(24px, calc((100% - 1200px) / 2));
+    justify-content: flex-start; gap: 6px;
+  }
+  .app-store .tabbar .tab {
+    flex: none; flex-direction: row; gap: 8px;
+    padding: 9px 18px; border-radius: var(--r-pill); font-size: 14px;
+  }
+  .app-store .tabbar .tab.is-on { background: var(--accent-soft); }
+  .app-store .tabbar .tab:nth-child(4) { display: none; } /* "Carrito" ya está en el header */
+  .app-store .tabbar .tab .tbadge { display: none; }
+
+  /* Contenido centrado a un ancho cómodo */
+  .app-store .screen > * { max-width: 1200px; margin-inline: auto; width: 100%; }
+
+  /* Hero más grande */
+  .app-store .hero .prod-img, .app-store .hero .prod-img-ph { height: 420px; }
+  .app-store .hero .hero-copy h2 { font-size: 40px; max-width: 60%; }
+
+  /* Categorías centradas */
+  .app-store .cat-row { justify-content: center; flex-wrap: wrap; gap: 18px; }
+
+  /* Grilla de productos multi-columna */
+  .app-store .grid { grid-template-columns: repeat(4, 1fr); gap: 22px; }
+  .app-store .pcard .prod-img, .app-store .pcard .prod-img-ph { height: 220px; }
+  .app-store .filter-row { position: static; }
+  .app-store .ust-grid { columns: 4; }
+
+  /* Carrito: más angosto y centrado */
+  .app-store .screen > div:has(.cart-head) { max-width: 780px; }
+
+  /* Ficha de producto a dos columnas (imagen sticky | info) */
+  .app-store .screen > div:has(.detail-hero) {
+    display: grid; grid-template-columns: minmax(0, 460px) 1fr;
+    gap: 0 40px; align-items: start; max-width: 1000px; padding: 28px 24px 64px;
+  }
+  .app-store .screen > div:has(.detail-hero) > .detail-hero {
+    grid-column: 1; grid-row: 1 / span 50; position: sticky; top: 24px;
+    border-radius: 20px; overflow: hidden;
+  }
+  .app-store .screen > div:has(.detail-hero) > .detail-hero .prod-img,
+  .app-store .screen > div:has(.detail-hero) > .detail-hero .prod-img-ph { height: 460px; }
+  .app-store .screen > div:has(.detail-hero) > .thumbs,
+  .app-store .screen > div:has(.detail-hero) > .detail-body,
+  .app-store .screen > div:has(.detail-hero) > .assure-row,
+  .app-store .screen > div:has(.detail-hero) > .detail-bar { grid-column: 2; }
+  .app-store .screen > div:has(.detail-hero) > .detail-spacer { display: none; }
+  .app-store .screen > div:has(.detail-hero) > .detail-bar {
+    position: static; background: none; border: none; padding: 16px 0 0; backdrop-filter: none;
+  }
+
+  /* WhatsApp + toast anclados al viewport */
+  .app-store .fab { position: fixed; right: 28px; bottom: 28px; }
+  .app-store .toast { position: fixed; }
+
+  /* ---------------- GESTIÓN: tarjeta centrada sin marco de teléfono ---------------- */
+  .app-gestion .device { width: 100%; max-width: 720px; box-shadow: var(--shadow-lg); }
+  .app-gestion .admin-body .login-wrap,
+  .app-gestion .dash,
+  .app-gestion .adm-section { max-width: 600px; margin-inline: auto; width: 100%; }
+}
